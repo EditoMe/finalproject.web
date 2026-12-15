@@ -5,18 +5,19 @@ const session = require("express-session");
 const bcrypt = require("bcryptjs");
 
 const app = express();
-const PORT = 3000;
-
+const PORT = process.env.PORT || 3000;
 app.use(express.json());
 // Configure login sessions
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    maxAge: 60 * 60 * 1000
-  }
+ cookie: {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 60 * 60 * 1000
+}
 }));
 // Protect inventory API routes
 function requireLogin(req, res, next) {

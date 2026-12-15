@@ -2,16 +2,16 @@
 const mysql = require("mysql2");
 
 const db = mysql.createConnection({
-  host: "localhost",
-  port: 3307,
-  user: "root",
-  password: "",
-  database: "supplytrack_db"
+  host: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 3307,
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "supplytrack_db"
 });
 
 db.connect((error) => {
   if (error) {
-  console.error("Database connection failed:", error);
+    console.error("Database connection failed:", error.message);
     return;
   }
 
