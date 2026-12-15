@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupplyTrack - Admin Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+
+    <div class="login-container">
+
+        <div class="login-brand-icon">S</div>
+
+        <h1>SupplyTrack</h1>
+        <p class="login-subtitle">School Supplies Inventory System</p>
+
+        <div class="login-divider"></div>
+
+        <h2>Administrator Login</h2>
+        <p class="login-description">
+            Sign in to access your inventory dashboard.
+        </p>
+
+        <form id="login-form">
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                required
+                placeholder="Enter username"
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                required
+                placeholder="Enter password"
+            >
+
+            <button type="submit" class="login-button">
+                Login to Dashboard
+            </button>
+
+            <p id="login-message"></p>
+
+        </form>
+
+        <div class="login-footer">
+            <p>Secure Administrator Access</p>
+        </div>
+
+    </div>
+
+    <script src="js/login.js"></script>
+
+</body>
+</html>

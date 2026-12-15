@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupplyTrack | Inventory System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <h1>SupplyTrack</h1>
+                    <p>School Supplies Inventory System</p>
+                </div>
+            </div>
+
+            <button id="logout-btn" class="logout-button">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <span class="welcome-label">ADMINISTRATOR PANEL</span>
+            <h2>Dashboard Overview</h2>
+            <p>Manage and monitor your school supplies inventory.</p>
+        </section>
+
+        <section class="summary">
+
+            <div class="summary-card">
+                <div class="summary-icon">📦</div>
+                <h3>Total Supplies</h3>
+                <p id="total-supplies">0</p>
+                <span>Registered items</span>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">📊</div>
+                <h3>Total Quantity</h3>
+                <p id="total-quantity">0</p>
+                <span>Available units</span>
+            </div>
+
+            <div class="summary-card low-stock-card">
+                <div class="summary-icon">⚠️</div>
+                <h3>Low Stock Items</h3>
+                <p id="low-stock">0</p>
+                <span>Items needing attention</span>
+            </div>
+
+        </section>
+
+        <section class="inventory">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-label">INVENTORY MANAGEMENT</span>
+                    <h2>Supply Inventory</h2>
+                    <p>View, add, update, and manage your supplies.</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search supplies..."
+                >
+            </div>
+
+            <form id="supply-form">
+
+                <input
+                    type="text"
+                    id="supply-name"
+                    placeholder="Supply Name"
+                    required
+                >
+
+                <input
+                    type="text"
+                    id="supply-category"
+                    placeholder="Category"
+                    required
+                >
+
+                <input
+                    type="number"
+                    id="supply-quantity"
+                    placeholder="Quantity"
+                    min="0"
+                    required
+                >
+
+                <button type="submit" class="add-button">
+                    + Add Supply
+                </button>
+
+            </form>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Supply Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="supply-list">
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>SupplyTrack &copy; 2026 | School Supplies Inventory System</p>
+    </footer>
+
+    <script type="module" src="js/controller.js"></script>
+    <script src="js/logout.js"></script>
+
+</body>
+</html>
