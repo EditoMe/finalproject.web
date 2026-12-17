@@ -21,11 +21,12 @@ The system aims to make inventory management easier, more organized, and more ef
 https://finalproject-web-21ax.onrender.com
 
 ## Features
-- Admin Login
-- Inventory Dashboard
-- Add, Edit, and Delete Supplies
-- Search Supplies
-- Monitor Supply Quantities
+- Admin Login and Admin Account Registration (from the login page; disable with `ALLOW_ADMIN_REGISTRATION=false` after setup)
+- Inventory Dashboard (total supplies, total quantity, low/out-of-stock, categories)
+- Add, Edit (modal form), and Delete Supplies with unit, supplier, date acquired, and per-item reorder level
+- Search by name/category, category filter, and sorting
+- Borrow / Return supplies with a full movement history
+- Export inventory to CSV and print a report
 
 ## Technologies Used
 - HTML, CSS, JavaScript

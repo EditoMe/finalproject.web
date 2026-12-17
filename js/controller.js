@@ -1,149 +1,198 @@
 
- // Controller: Connects the Model and View
+// Controller: Connects the Model and View
 
 import * as model from "./model.js";
 import inventoryView from "./views/InventoryView.js";
 
 // Store the supplies retrieved from the API
 let currentSupplies = [];
+let editingId = null;
+let movementState = { type: "borrow", id: null };
 
-// Update the inventory and dashboard
+// Apply search + category filter + sorting, then render only the table
+function applyFilters() {
+  let items = model.searchSupplies(currentSupplies, inventoryView.getSearchTerm());
+
+  const category = inventoryView.getCategoryFilter();
+  if (category) {
+    items = items.filter(item => item.category === category);
+  }
+
+  const sorted = [...items];
+  switch (inventoryView.getSortMode()) {
+    case "name-desc":
+      sorted.sort((a, b) => b.name.localeCompare(a.name));
+      break;
+    case "quantity-desc":
+      sorted.sort((a, b) => b.quantity - a.quantity);
+      break;
+    case "quantity-asc":
+      sorted.sort((a, b) => a.quantity - b.quantity);
+      break;
+    case "newest":
+      sorted.sort((a, b) => b.id - a.id);
+      break;
+    default:
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  inventoryView.renderSupplies(sorted);
+  return sorted;
+}
+
+// Update the inventory, dashboard, and category options from the full list
 function updateDisplay(items) {
   currentSupplies = items;
-
-  inventoryView.renderSupplies(currentSupplies);
+  inventoryView.renderCategoryOptions(currentSupplies);
+  applyFilters();
 
   inventoryView.renderDashboard(
     currentSupplies.length,
     model.calculateTotalQuantity(currentSupplies),
-    model.countLowStock(currentSupplies)
+    model.countLowStock(currentSupplies),
+    model.countOutOfStock(currentSupplies),
+    model.countCategories(currentSupplies)
   );
+}
+
+async function refreshMovements() {
+  try {
+    inventoryView.renderMovements(await model.getMovements());
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function reload() {
+  updateDisplay(await model.getSupplies());
+  await refreshMovements();
 }
 
 // Handle adding a supply
 async function controlAddSupply(event) {
   event.preventDefault();
 
-  const { name, category, quantity } = inventoryView.getFormData();
-
-  if (name.trim() === "" || category.trim() === "") {
-    alert("Please fill in all fields.");
-    return;
-  }
-
-  if (name.trim().length > 50 || category.trim().length > 50) {
-    alert("Name and category must not exceed 50 characters.");
-    return;
-  }
-
-  if (!Number.isInteger(quantity) || quantity < 0) {
-    alert("Quantity must be a non-negative whole number.");
+  const data = inventoryView.getFormData();
+  const validationError = inventoryView.validateSupplyData(data);
+  if (validationError) {
+    inventoryView.showToast(validationError, true);
     return;
   }
 
   try {
-    await model.addSupply(name.trim(), category.trim(), quantity);
-
-    const supplies = await model.getSupplies();
-
-    updateDisplay(supplies);
+    await model.addSupply(data);
+    await reload();
     inventoryView.clearForm();
+    inventoryView.showToast("Supply added successfully!");
   } catch (error) {
-    alert("Failed to add supply. Please try again.");
+    inventoryView.showToast(error.message || "Failed to add supply. Please try again.", true);
     console.error(error);
   }
 }
 
-// Handle searching
-function controlSearch() {
-  const searchTerm = inventoryView.getSearchTerm();
+// Handle editing (modal submit)
+async function controlEditSupply(event) {
+  event.preventDefault();
+  if (editingId === null) return;
 
-  const filteredSupplies = model.searchSupplies(
-    currentSupplies,
-    searchTerm
-  );
-
-  inventoryView.renderSupplies(filteredSupplies);
-}
-
-// Handle deleting a supply
-async function controlDeleteSupply(id) {
-  const confirmDelete = confirm(
-    "Are you sure you want to delete this supply?"
-  );
-
-  if (!confirmDelete) return;
+  const data = inventoryView.readSupplyForm("edit");
+  const validationError = inventoryView.validateSupplyData(data);
+  if (validationError) {
+    inventoryView.showToast(validationError, true);
+    return;
+  }
 
   try {
-    await model.deleteSupply(id);
-
-    const supplies = await model.getSupplies();
-
-    updateDisplay(supplies);
+    await model.updateSupply(editingId, data);
+    inventoryView.closeModal("edit-modal");
+    editingId = null;
+    await reload();
+    inventoryView.showToast("Supply updated successfully!");
   } catch (error) {
-    alert("Failed to delete supply. Please try again.");
+    inventoryView.showToast(error.message || "Failed to update supply. Please try again.", true);
     console.error(error);
   }
 }
 
-// Handle editing a supply
-async function controlEditSupply(id) {
-  const supply = currentSupplies.find(item => item.id === id);
+// Handle borrow / return (modal submit)
+async function controlMovement(event) {
+  event.preventDefault();
 
+  const quantity = Number(document.getElementById("movement-quantity").value);
+  const data = {
+    borrower: document.getElementById("movement-borrower").value.trim(),
+    quantity,
+    purpose: document.getElementById("movement-purpose").value.trim()
+  };
+
+  if (!data.borrower || !Number.isInteger(quantity) || quantity < 1) {
+    inventoryView.showToast("Enter the borrower name and a quantity of at least 1.", true);
+    return;
+  }
+
+  try {
+    if (movementState.type === "borrow") {
+      await model.borrowSupply(movementState.id, data);
+    } else {
+      await model.returnSupply(movementState.id, data);
+    }
+    inventoryView.closeModal("movement-modal");
+    document.getElementById("movement-form").reset();
+    await reload();
+    inventoryView.showToast(movementState.type === "borrow" ? "Supply borrowed successfully!" : "Supply returned successfully!");
+  } catch (error) {
+    inventoryView.showToast(error.message || "Failed to record movement.", true);
+    console.error(error);
+  }
+}
+
+// Handle searching / filtering / sorting
+function controlFilter() {
+  applyFilters();
+}
+
+// Handle exporting the currently visible (filtered) supplies as CSV
+function controlExport() {
+  inventoryView.exportCsv(applyFilters());
+  inventoryView.showToast("Inventory exported to CSV.");
+}
+
+// Handle a row action button
+async function controlAction(action, id) {
+  const supply = currentSupplies.find(item => item.id === id);
   if (!supply) return;
 
-  const name = prompt("Enter supply name:", supply.name);
-
-  if (name === null) return;
-
-  const category = prompt("Enter supply category:", supply.category);
-
-  if (category === null) return;
-
-  const quantityInput = prompt("Enter supply quantity:", supply.quantity);
-
-  if (quantityInput === null) return;
-
-  const quantity = Number(quantityInput);
-
-  if (name.trim() === "" || category.trim() === "") {
-    alert("Name and category cannot be empty.");
+  if (action === "edit") {
+    editingId = id;
+    inventoryView.fillForm("edit", supply);
+    inventoryView.openModal("edit-modal");
     return;
   }
 
-  if (name.trim().length > 50 || category.trim().length > 50) {
-    alert("Name and category must not exceed 50 characters.");
+  if (action === "borrow" || action === "return") {
+    movementState = { type: action, id };
+    document.getElementById("movement-title").textContent = action === "borrow" ? "Borrow Supply" : "Return Supply";
+    document.getElementById("movement-submit").textContent = action === "borrow" ? "Borrow" : "Return";
+    document.getElementById("movement-supply-name").textContent =
+      `${supply.name} — ${supply.quantity} ${supply.unit || "pcs"} available`;
+    document.getElementById("movement-form").reset();
+    inventoryView.openModal("movement-modal");
+    document.getElementById("movement-borrower").focus();
     return;
   }
 
-  if (
-    quantityInput.trim() === "" ||
-    !Number.isInteger(quantity) ||
-    quantity < 0
-  ) {
-    alert("Please enter a valid non-negative whole number.");
-    return;
-  }
-
-  try {
-    await model.updateSupply(
-      id,
-      name.trim(),
-      category.trim(),
-      quantity
-    );
-
-    const supplies = await model.getSupplies();
-
-    updateDisplay(supplies);
-
-    alert("Supply updated successfully!");
-  } catch (error) {
-    alert("Failed to update supply. Please try again.");
-    console.error(error);
+  if (action === "delete") {
+    if (!confirm(`Are you sure you want to delete "${supply.name}"?`)) return;
+    try {
+      await model.deleteSupply(id);
+      await reload();
+      inventoryView.showToast("Supply deleted successfully!");
+    } catch (error) {
+      inventoryView.showToast(error.message || "Failed to delete supply. Please try again.", true);
+      console.error(error);
+    }
   }
 }
-
 
 // Start the application
 async function init() {
@@ -158,19 +207,24 @@ async function init() {
       return;
     }
 
+    // Default the date-acquired field to today
+    inventoryView.clearForm();
+
     // Register event handlers
     inventoryView.addHandlerAddSupply(controlAddSupply);
-    inventoryView.addHandlerSearch(controlSearch);
-    inventoryView.addHandlerDelete(controlDeleteSupply);
-    inventoryView.addHandlerEdit(controlEditSupply);
+    inventoryView.addHandlerEditSubmit(controlEditSupply);
+    inventoryView.addHandlerMovementSubmit(controlMovement);
+    inventoryView.addHandlerSearch(controlFilter);
+    inventoryView.addHandlerFilter(controlFilter);
+    inventoryView.addHandlerExport(controlExport);
+    inventoryView.addHandlerPrint(() => window.print());
+    inventoryView.addHandlerAction(controlAction);
 
-    // Load supplies from the database
-    const supplies = await model.getSupplies();
-
-    updateDisplay(supplies);
+    // Load supplies and movement history from the database
+    await reload();
 
   } catch (error) {
-    alert("Unable to load supplies from the server.");
+    inventoryView.showToast("Unable to load supplies from the server.", true);
     console.error(error);
   }
 }

@@ -11,7 +11,7 @@
 
     <div class="login-container">
 
-        <div class="login-brand-icon">S</div>
+        <div class="login-brand-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
 
         <h1>SupplyTrack</h1>
         <p class="login-subtitle">School Supplies Inventory System</p>
@@ -46,6 +46,51 @@
             </button>
 
             <p id="login-message"></p>
+
+        </form>
+
+        <div class="register-toggle">
+            <p>New administrator? <a href="#" id="show-register">Create an Admin Account</a></p>
+        </div>
+
+        <form id="register-form" hidden>
+
+            <h2>Create Admin Account</h2>
+            <p class="login-description">
+                Register a new administrator for SupplyTrack.
+            </p>
+
+            <label for="reg-username">Username</label>
+            <input
+                type="text"
+                id="reg-username"
+                required
+                placeholder="Enter username (3-50 characters)"
+            >
+
+            <label for="reg-password">Password</label>
+            <input
+                type="password"
+                id="reg-password"
+                required
+                placeholder="Enter password (at least 8 characters)"
+            >
+
+            <label for="reg-confirm">Confirm Password</label>
+            <input
+                type="password"
+                id="reg-confirm"
+                required
+                placeholder="Re-enter password"
+            >
+
+            <button type="submit" class="login-button">
+                Create Admin Account
+            </button>
+
+            <p id="register-message"></p>
+
+            <p class="back-to-login"><a href="#" id="show-login">Back to Login</a></p>
 
         </form>
 
