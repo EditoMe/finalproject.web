@@ -1,7 +1,7 @@
 # SupplyTrack — AI Change Log
 
 Record of prompts that resulted in changes to this project, what was changed for each, and the errors encountered.
-Question/explanation-only prompts (e.g. Expo Go suitability, login diagnosis, feature suggestions, clone/database audit, requirements checklist, `.env` explanation, functionality check) are intentionally omitted.
+Question/explanation-only prompts are intentionally omitted.
 
 Project: **SupplyTrack – School Supplies Inventory System** (`finalproject.web`)
 Repository: https://github.com/EditoMe/finalproject.web
@@ -80,7 +80,7 @@ All suggestions implemented:
 
 ## 9. "dont include the prompts for just question prompts"
 
-- **Action:** Trimmed this log to change-producing prompts only — removed the question/explanation-only entries (Expo Go suitability, login diagnosis, feature-suggestion list, clone/database audit, requirements checklist, `.env` explanation, functionality check, and the no-op re-push check) and renumbered the remaining sections.
+- **Action:** Trimmed this log to change-producing prompts only — removed all question/explanation-only entries and renumbered the remaining sections.
 
 ---
 
