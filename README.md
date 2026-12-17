@@ -44,21 +44,18 @@ https://finalproject-web-21ax.onrender.com
 
 ## How to Run Locally
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/EditoMe/finalproject.web.git
-   ```
-2. Open the project folder.
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-4. Configure the `.env` file and database.
-5. Start the application:
-   ```bash
-   npm start
-   ```
-6. Visit `http://localhost:3000`.
+Prerequisite: a running local MySQL/MariaDB server (e.g. WAMP on port 3307).
+
+```bash
+git clone https://github.com/EditoMe/finalproject.web.git
+cd finalproject.web
+npm install
+cp .env.example .env   # then fill in the values (Windows PowerShell: cp also works, or use Copy-Item)
+npm run seed           # creates the database + tables, admin account, and sample supplies
+npm run dev            # starts the server with auto-restart (or: npm start)
+```
+
+Then visit `http://localhost:3000` and log in with the seeded admin (default `admin` / `admin123` — set `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env` before seeding to change it, and change the default password after first login).
 
 ## GitHub Repository
 
