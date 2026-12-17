@@ -1,0 +1,165 @@
+# SupplyTrack API tests — VS Code REST Client format
+# Run with the "REST Client" extension. Start the server first (npm run dev).
+# Auth uses the session cookie set by the login request.
+# NOTE: password below is the local seed default only — change it for any real account.
+# Assumes the seeded database (supply id 1 exists). Adjust the ids to your data.
+
+@baseUrl = http://localhost:3000
+
+### 1. Check session (logged out)
+GET {{baseUrl}}/api/check-session
+
+### 2. Register a new admin (Activity 6)
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "username": "teacher1",
+  "password": "password123"
+}
+
+### 3. Register duplicate username -> expect 409
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "username": "teacher1",
+  "password": "password123"
+}
+
+### 4. Register with short password -> expect 400
+POST {{baseUrl}}/api/register
+Content-Type: application/json
+
+{
+  "username": "teacher2",
+  "password": "short"
+}
+
+### 5. Login with wrong password -> expect 401
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong-password"
+}
+
+### 6. Login (local seed account) -> sets session cookie
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### 7. List all supplies (protected)
+GET {{baseUrl}}/api/supplies
+
+### 8. Get one supply
+GET {{baseUrl}}/api/supplies/1
+
+### 9. Get missing supply -> expect 404
+GET {{baseUrl}}/api/supplies/999999
+
+### 10. Add a supply -> expect 201
+POST {{baseUrl}}/api/supplies
+Content-Type: application/json
+
+{
+  "name": "Test Pencil",
+  "category": "Writing",
+  "unit": "pcs",
+  "quantity": 10,
+  "reorder_level": 3,
+  "supplier": "REST Client Test",
+  "date_acquired": "2026-01-15"
+}
+
+### 11. Add duplicate supply -> expect 409
+POST {{baseUrl}}/api/supplies
+Content-Type: application/json
+
+{
+  "name": "Test Pencil",
+  "category": "Writing",
+  "unit": "pcs",
+  "quantity": 1
+}
+
+### 12. Add invalid quantity -> expect 400
+POST {{baseUrl}}/api/supplies
+Content-Type: application/json
+
+{
+  "name": "Bad Item",
+  "category": "Test",
+  "quantity": -5
+}
+
+### 13. Update a supply -> expect 200
+PUT {{baseUrl}}/api/supplies/1
+Content-Type: application/json
+
+{
+  "name": "Ballpen",
+  "category": "Writing",
+  "unit": "box",
+  "quantity": 25,
+  "reorder_level": 10,
+  "supplier": "Sample Supplier",
+  "date_acquired": "2026-01-15"
+}
+
+### 14. Borrow more than available -> expect 400
+POST {{baseUrl}}/api/supplies/1/borrow
+Content-Type: application/json
+
+{
+  "borrower": "Test Borrower",
+  "quantity": 9999
+}
+
+### 15. Borrow -> expect 200 and quantity decreases
+POST {{baseUrl}}/api/supplies/1/borrow
+Content-Type: application/json
+
+{
+  "borrower": "Test Borrower",
+  "quantity": 1,
+  "purpose": "requests.http test"
+}
+
+### 16. Return more than borrowed -> expect 400
+POST {{baseUrl}}/api/supplies/1/return
+Content-Type: application/json
+
+{
+  "borrower": "Test Borrower",
+  "quantity": 9999
+}
+
+### 17. Return -> expect 200 and quantity increases
+POST {{baseUrl}}/api/supplies/1/return
+Content-Type: application/json
+
+{
+  "borrower": "Test Borrower",
+  "quantity": 1
+}
+
+### 18. Movement history (protected)
+GET {{baseUrl}}/api/movements
+
+### 19. Delete a supply -> expect 200 (use the id created in request 10)
+DELETE {{baseUrl}}/api/supplies/4
+
+### 20. Unknown route -> expect 404
+GET {{baseUrl}}/api/unknown-route
+
+### 21. Logout -> clears the session
+POST {{baseUrl}}/api/logout
+
+### 22. List supplies after logout -> expect 401
+GET {{baseUrl}}/api/supplies
